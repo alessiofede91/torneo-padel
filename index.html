@@ -4,24 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Torneo Padel — Tabellone</title>
+<!-- Font: Bebas Neue per titoli/numeri, DM Sans per testo body -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
 <style>
-  /* Font fallbacks per uso offline */
+  /* ============================================================
+     VARIABILI CSS — Palette colori del torneo
+     Modifica questi valori per cambiare l'aspetto globale
+     ============================================================ */
   :root {
-    --green: #00e676;
-    --green-dim: #00b85a;
-    --court: #1a472a;
-    --dark: #0a0f0d;
-    --card: #111a14;
-    --border: #1e3024;
-    --text: #e8f5e9;
-    --muted: #5a7a62;
-    --gold: #ffc107;
-    --pause: #37474f;
-    --pause-text: #90a4ae;
-    --final-glow: #ff6d00;
+    --green: #00e676;          /* Verde principale: equilibrio Δ=0 */
+    --green-dim: #00b85a;      /* Verde scuro per sfumature */
+    --court: #1a472a;          /* Verde campo da padel */
+    --dark: #0a0f0d;           /* Sfondo pagina */
+    --card: #111a14;           /* Sfondo card turno */
+    --border: #1e3024;         /* Bordo card/input */
+    --text: #e8f5e9;           /* Testo principale */
+    --muted: #5a7a62;          /* Testo secondario/grigio */
+    --gold: #ffc107;           /* Giallo: gap Δ=1 */
+    --orange: #ff6d00;         /* Arancio: gap Δ=2-3 e turno finale */
+    --red: #ff4444;            /* Rosso: gap Δ=4+ */
+    --pause: #37474f;          /* Grigio: sfondo pausa */
+    --pause-text: #90a4ae;     /* Testo giocatori in pausa */
+    --final-glow: #ff6d00;     /* Colore bagliore turno finale */
   }
 
+  /* Reset browser + box-sizing universale */
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
@@ -29,10 +36,10 @@
     color: var(--text);
     font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: hidden; /* evita scroll orizzontale su mobile */
   }
 
-  /* Animated court lines background */
+  /* Sfondo decorativo: griglia campo da padel in overlay fisso */
   body::before {
     content: '';
     position: fixed;
@@ -41,10 +48,11 @@
       linear-gradient(90deg, transparent 49.5%, rgba(0,230,118,0.04) 49.5%, rgba(0,230,118,0.04) 50.5%, transparent 50.5%),
       linear-gradient(0deg, transparent 49.5%, rgba(0,230,118,0.04) 49.5%, rgba(0,230,118,0.04) 50.5%, transparent 50.5%),
       radial-gradient(ellipse at 50% 0%, rgba(0,230,118,0.06) 0%, transparent 60%);
-    pointer-events: none;
+    pointer-events: none; /* non intercetta i click */
     z-index: 0;
   }
 
+  /* Contenitore principale centrato */
   .container {
     max-width: 900px;
     margin: 0 auto;
@@ -53,6 +61,9 @@
     z-index: 1;
   }
 
+  /* ============================================================
+     HEADER — Titolo e metadati torneo
+     ============================================================ */
   header {
     text-align: center;
     margin-bottom: 3rem;
@@ -73,15 +84,13 @@
 
   h1 {
     font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
-    font-size: clamp(2.8rem, 8vw, 5rem);
+    font-size: clamp(2.8rem, 8vw, 5rem); /* dimensione fluida responsive */
     line-height: 0.9;
     letter-spacing: 0.04em;
     color: var(--text);
   }
 
-  h1 span {
-    color: var(--green);
-  }
+  h1 span { color: var(--green); }
 
   .meta {
     margin-top: 0.8rem;
@@ -90,7 +99,10 @@
     letter-spacing: 0.08em;
   }
 
-  /* Legend */
+  /* ============================================================
+     LEGENDA — Descrizione colori gap
+     MODIFICA QUI se aggiungi nuovi livelli di gap
+     ============================================================ */
   .legend {
     display: flex;
     gap: 1.5rem;
@@ -113,7 +125,11 @@
     border-radius: 50%;
   }
 
-  /* Players levels strip */
+  /* ============================================================
+     CHIP GIOCATORI — Striscia con livello di ogni giocatore
+     Le classi lv1–lv10 definiscono il colore del badge livello
+     MODIFICA: aggiungi/rimuovi .lv{N} per nuovi livelli
+     ============================================================ */
   .players-strip {
     display: flex;
     gap: 0.5rem;
@@ -134,6 +150,7 @@
     font-size: 0.78rem;
   }
 
+  /* Cerchio con numero livello nel chip */
   .player-chip .chip-level {
     background: var(--green);
     color: var(--dark);
@@ -144,20 +161,24 @@
     display: flex; align-items: center; justify-content: center;
   }
 
-  .player-chip.lv10 .chip-level { background: #ff1744; color: #fff; }
-.player-chip.lv9  .chip-level { background: #ff6d00; color: #fff; }
-.player-chip.lv8  .chip-level { background: #d500f9; color: #fff; }
-.player-chip.lv7  .chip-level { background: var(--gold); color: #000; }
-.player-chip.lv6  .chip-level { background: #64dd17; color: #000; }
-.player-chip.lv5  .chip-level { background: #29b6f6; color: #000; }
-.player-chip.lv4  .chip-level { background: #1565c0; color: #fff; }
-.player-chip.lv3  .chip-level { background: var(--muted); color: #fff; }
-.player-chip.lv2  .chip-level { background: #616161; color: #fff; }
-.player-chip.lv1  .chip-level { background: #bdbdbd; color: #000; }
-
-
-
-  /* Turns */
+/* ============================================================
+   COLORI CHIP LIVELLI — scala dal più basso (1) al più alto (10)
+   Modifica background/color per personalizzare ogni livello
+   ============================================================ */
+	.player-chip.lv10 .chip-level { background: #ff1744; color: #fff; } /* rosso intenso  */
+	.player-chip.lv9  .chip-level { background: #ff6d00; color: #fff; } /* arancio bruciato */
+	.player-chip.lv8  .chip-level { background: #d500f9; color: #fff; } /* viola           */
+	.player-chip.lv7  .chip-level { background: #ffc107; color: #000; } /* oro             */
+	.player-chip.lv6  .chip-level { background: #64dd17; color: #000; } /* verde lime      */
+	.player-chip.lv5  .chip-level { background: #29b6f6; color: #000; } /* azzurro         */
+	.player-chip.lv4  .chip-level { background: #1565c0; color: #fff; } /* blu scuro       */
+	.player-chip.lv3  .chip-level { background: #5a7a62; color: #fff; } /* verde grigio    */
+	.player-chip.lv2  .chip-level { background: #616161; color: #fff; } /* grigio medio    */
+	.player-chip.lv1  .chip-level { background: #bdbdbd; color: #000; } /* grigio chiaro   */
+  
+  /* ============================================================
+     CARD TURNO — Contenitore di ogni turno del tabellone
+     ============================================================ */
   .turns-list {
     display: flex;
     flex-direction: column;
@@ -173,11 +194,13 @@
     transition: transform 0.2s, box-shadow 0.2s;
   }
 
+  /* Effetto hover: leggero sollevamento */
   .turn-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 32px rgba(0,230,118,0.08);
   }
 
+  /* Turno finale: bordo e bagliore arancio */
   .turn-card.final {
     border-color: var(--final-glow);
     box-shadow: 0 0 0 1px rgba(255,109,0,0.3), 0 8px 40px rgba(255,109,0,0.15);
@@ -187,6 +210,7 @@
     box-shadow: 0 0 0 1px rgba(255,109,0,0.5), 0 12px 50px rgba(255,109,0,0.25);
   }
 
+  /* Header del turno: numero, orario, barra livello */
   .turn-header {
     display: flex;
     align-items: center;
@@ -204,9 +228,8 @@
     line-height: 1;
   }
 
-  .turn-card.final .turn-num {
-    color: var(--final-glow);
-  }
+  /* Il numero del turno finale diventa arancio */
+  .turn-card.final .turn-num { color: var(--final-glow); }
 
   .turn-time {
     font-size: 0.78rem;
@@ -214,6 +237,7 @@
     letter-spacing: 0.05em;
   }
 
+  /* Barra livello medio del turno */
   .level-bar-wrap {
     flex: 1;
     display: flex;
@@ -242,6 +266,7 @@
     white-space: nowrap;
   }
 
+  /* Badge 🏆 FINALE nell'header dell'ultimo turno */
   .final-badge {
     background: var(--final-glow);
     color: #fff;
@@ -252,21 +277,25 @@
     border-radius: 3px;
   }
 
+  /* Body turno: 3 colonne (campo A | campo B | pausa) */
   .turn-body {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 0;
   }
 
+  /* Su mobile: colonne impilate verticalmente */
   @media (max-width: 600px) {
     .turn-body { grid-template-columns: 1fr; }
     .divider-v { display: none; }
   }
 
+  /* Cella campo (A o B) */
   .court-cell {
     padding: 0.75rem 1rem;
   }
 
+  /* Divisore verticale tra le celle */
   .divider-v {
     width: 1px;
     background: var(--border);
@@ -281,6 +310,7 @@
     margin-bottom: 0.4rem;
   }
 
+  /* Riga squadra1 VS squadra2 */
   .match-row {
     display: flex;
     align-items: center;
@@ -300,6 +330,12 @@
     color: var(--text);
   }
 
+  /* Segno "+" tra i due giocatori della stessa squadra */
+  .plus-sign {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
   .vs-tag {
     font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
     font-size: 0.75rem;
@@ -307,26 +343,27 @@
     letter-spacing: 0.1em;
   }
 
+  /* Riga con livello squadre e indicatore gap */
   .gap-tag {
     margin-top: 0.3rem;
     font-size: 0.65rem;
     color: var(--muted);
   }
 
-  .gap-tag .gap-val {
-    color: var(--green);
-  }
+  /* ============================================================
+     COLORI GAP — 4 livelli basati sul delta livelli tra squadre
+     .gap-val     = verde  → Δ=0  (squadre pari)
+     .gap-val.gap1 = giallo → Δ=1  (gap minimo)
+     .gap-val.gap2 = arancio→ Δ=2-3 (gap medio)
+     .gap-val.gap3plus = rosso→ Δ=4+ (gap alto)
+     MODIFICA la funzione gapClass() in JS per cambiare soglie
+     ============================================================ */
+  .gap-val           { color: var(--green); }
+  .gap-val.gap1      { color: var(--gold); }
+  .gap-val.gap2      { color: var(--orange); }
+  .gap-val.gap3plus  { color: var(--red); }
 
-  .gap-tag .gap-val.bad {
-    color: var(--gold);
-  }
-
-  .team-lv {
-    font-size: 0.68rem;
-    color: var(--muted);
-  }
-
-  /* Pause cell */
+  /* Cella pausa: giocatori a riposo in quel turno */
   .pause-cell {
     padding: 0.75rem 1rem;
     display: flex;
@@ -348,7 +385,9 @@
     font-style: italic;
   }
 
-  /* Score table */
+  /* ============================================================
+     SEZIONE SEGNAPUNTI — Tabella inserimento game
+     ============================================================ */
   .score-section {
     margin-top: 3rem;
     animation: fadeDown 0.6s 0.3s ease both;
@@ -388,9 +427,9 @@
   }
 
   tr:last-child td { border-bottom: none; }
-
   tr:hover td { background: rgba(0,230,118,0.03); }
 
+  /* Cella punteggio (stile numerico) */
   .score-cell {
     font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
     font-size: 1.1rem;
@@ -399,6 +438,7 @@
     text-align: center;
   }
 
+  /* Input numerico per i game — stile coerente con il tema */
   .score-input {
     background: var(--border);
     border: none;
@@ -416,35 +456,9 @@
     outline: 1px solid var(--green);
   }
 
-  /* Classifica */
-  .ranking-section {
-    margin-top: 2rem;
-    animation: fadeDown 0.6s 0.4s ease both;
-  }
-
-  .ranking-table tr td:first-child {
-    font-weight: 600;
-  }
-
-  .rank-num {
-    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
-    color: var(--muted);
-    font-size: 1.1rem;
-    width: 1.5rem;
-    text-align: center;
-  }
-
-  .rank-1 { color: #ffd700; }
-  .rank-2 { color: #c0c0c0; }
-  .rank-3 { color: #cd7f32; }
-
-  .total-games {
-    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
-    font-size: 1.3rem;
-    color: var(--green);
-  }
-
-  /* Button */
+  /* ============================================================
+     PULSANTI — Calcola classifica e Reset punteggi
+     ============================================================ */
   .btn-calc {
     margin-top: 1rem;
     background: var(--green);
@@ -457,60 +471,81 @@
     border-radius: 6px;
     cursor: pointer;
     transition: background 0.2s, transform 0.1s;
+    margin-right: 0.5rem;
   }
 
-  .btn-calc:hover { background: var(--green-dim); transform: translateY(-1px); }
-  .btn-calc:active { transform: translateY(0); }
+  .btn-calc:hover {
+    background: var(--green-dim);
+    transform: translateY(-1px);
+  }
 
+  /* Pulsante reset: stile diverso (bordo rosso) per evitare click accidentali */
   .btn-reset {
     margin-top: 1rem;
-    margin-left: 0.75rem;
     background: transparent;
-    color: #ef5350;
-    border: 1px solid #ef5350;
+    color: #ff5252;
+    border: 1px solid #ff5252;
     font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
     font-size: 1rem;
     letter-spacing: 0.1em;
     padding: 0.6rem 1.5rem;
     border-radius: 6px;
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s, color 0.2s;
+    transition: background 0.2s, color 0.2s, transform 0.1s;
   }
-  .btn-reset:hover { background: rgba(239,83,80,0.12); transform: translateY(-1px); }
-  .btn-reset:active { transform: translateY(0); }
 
+  .btn-reset:hover {
+    background: #ff5252;
+    color: var(--dark);
+    transform: translateY(-1px);
+  }
+
+  /* Indicatore "✓ salvato" — appare dopo il reset */
   .save-indicator {
     display: inline-block;
-    margin-left: 1rem;
-    font-size: 0.72rem;
-    color: var(--muted);
-    vertical-align: middle;
+    margin-left: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--green);
     opacity: 0;
     transition: opacity 0.3s;
   }
+
   .save-indicator.visible { opacity: 1; }
 
-  @keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-12px); }
-    to   { opacity: 1; transform: translateY(0); }
+  /* ============================================================
+     SEZIONE CLASSIFICA
+     ============================================================ */
+  .ranking-section {
+    margin-top: 2rem;
+    animation: fadeDown 0.6s 0.4s ease both;
   }
 
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateX(-8px); }
-    to   { opacity: 1; transform: translateX(0); }
+  .ranking-table tr td:first-child { font-weight: 600; }
+
+  /* Numero posizione in classifica */
+  .rank-num {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    color: var(--muted);
+    font-size: 1.1rem;
+    width: 1.5rem;
+    text-align: center;
   }
 
-  .turn-card:nth-child(1)  { animation-delay: 0.05s }
-  .turn-card:nth-child(2)  { animation-delay: 0.10s }
-  .turn-card:nth-child(3)  { animation-delay: 0.15s }
-  .turn-card:nth-child(4)  { animation-delay: 0.20s }
-  .turn-card:nth-child(5)  { animation-delay: 0.25s }
-  .turn-card:nth-child(6)  { animation-delay: 0.30s }
-  .turn-card:nth-child(7)  { animation-delay: 0.35s }
-  .turn-card:nth-child(8)  { animation-delay: 0.40s }
-  .turn-card:nth-child(9)  { animation-delay: 0.45s }
-  .turn-card:nth-child(10) { animation-delay: 0.50s }
+  /* Colori podio */
+  .rank-1 { color: #ffd700; } /* oro */
+  .rank-2 { color: #c0c0c0; } /* argento */
+  .rank-3 { color: #cd7f32; } /* bronzo */
 
+  /* Numero game totali in classifica */
+  .total-games {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.3rem;
+    color: var(--green);
+  }
+
+  /* ============================================================
+     INFO BOX — Riepilogo regole torneo sotto la legenda
+     ============================================================ */
   .info-box {
     background: rgba(0,230,118,0.05);
     border: 1px solid rgba(0,230,118,0.15);
@@ -522,19 +557,45 @@
     line-height: 1.6;
     animation: fadeDown 0.6s 0.2s ease both;
   }
+
   .info-box strong { color: var(--green); }
+
+  /* ============================================================
+     ANIMAZIONI
+     fadeDown: elementi scendono dall'alto all'apparizione
+     slideIn: card turni entrano da sinistra
+     ============================================================ */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
 </style>
 </head>
 <body>
 <div class="container">
 
+  <!-- ============================================================
+       HEADER — Modifica il testo del badge e i metadati qui
+       ============================================================ -->
   <header>
     <div class="title-badge">🎾 AMERICANA · 2 CAMPI · 10 GIOCATORI</div>
     <h1>TORNEO<br><span>PADEL</span></h1>
+    <!-- Modifica orario e durata turni qui -->
     <div class="meta">21:00 – 23:00 &nbsp;·&nbsp; 10 turni × 10 min &nbsp;·&nbsp; 2 min cambio campo</div>
   </header>
-#
+
+  <!-- Chip con nome e livello di ogni giocatore
+       Per aggiungere un giocatore: copia un chip e cambia classe lv{N} e nome
+       I livelli vanno da lv1 (il più basso) a lv10 (il più alto) -->
   <div class="players-strip">
+  <!-- RIGA ORIGINALE PER GIOCATORE CON SCRITTO IL LIVELLO 
+   <div class="player-chip lv10"><span class="chip-level">10</span> Alessio</div> -->
+   
     <div class="player-chip lv10"><span class="chip-level"></span> Alessio</div>
     <div class="player-chip lv9"><span class="chip-level"></span> Simone</div>
     <div class="player-chip lv8"><span class="chip-level"></span> Fabiano</div>
@@ -547,27 +608,39 @@
     <div class="player-chip lv1"><span class="chip-level"></span> Chiara</div>
   </div>
 
+  <!-- Legenda colori gap — aggiornata con i 4 livelli del file 2-2 -->
   <div class="legend">
-    <div class="legend-item"><div class="legend-dot" style="background:#00e676"></div> Partita equilibrata (Δ=0)</div>
-    <div class="legend-item"><div class="legend-dot" style="background:#ffc107"></div> Piccolo gap (Δ=1-2)</div>
-    <div class="legend-item"><div class="legend-dot" style="background:#ff6d00"></div> Turno finale (livello alto)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00e676"></div> Squadre pari (Δ=0)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffc107"></div> Gap minimo (Δ=1)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ff6d00"></div> Gap medio (Δ=2-3)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ff4444"></div> Gap alto (Δ=4+)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ff6d00"></div> Turno finale</div>
     <div class="legend-item"><div class="legend-dot" style="background:#37474f"></div> In pausa</div>
   </div>
 
+  <!-- Info box con le regole/garanzie del tabellone
+       Aggiorna il testo se modifichi le regole del torneo -->
   <div class="info-box">
-    ✅ Ogni giocatore: <strong>8 partite</strong> e <strong>2 pause non consecutive</strong> &nbsp;·&nbsp; 
-    Tutte le pause sono su turni diversi &nbsp;·&nbsp; 
-    <strong>Alessio e Simone</strong> mai nella stessa squadra &nbsp;·&nbsp; 
-    Gap squadre sempre minimizzato &nbsp;·&nbsp; 
-    Partite di alto livello concentrate negli <strong>ultimi turni</strong>
+    ✅ <strong>8 partite + 2 pause</strong> per tutti &nbsp;·&nbsp;
+    <strong>Nessuna pausa consecutiva</strong> &nbsp;·&nbsp;
+    <strong>Nessuna coppia ripetuta</strong> (40 coppie uniche) &nbsp;·&nbsp;
+    <strong>Alessio e Simone</strong> mai in squadra &nbsp;·&nbsp;
+    Livello cresce verso i turni finali &nbsp;·&nbsp;
+    Gap massimo ottimizzato a <strong>Δ4</strong>
   </div>
 
+  <!-- Contenitore turni — popolato dinamicamente da buildTurns() -->
   <div class="turns-list" id="turns"></div>
 
-  <!-- Score section -->
+  <!-- ============================================================
+       SEZIONE SEGNAPUNTI
+       La tabella viene popolata dinamicamente da buildScoreTable()
+       ============================================================ -->
   <div class="score-section">
     <div class="section-title">SEGNAPUNTI <span>GAME</span></div>
-    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;">Inserisci i game vinti per ciascuna squadra (punteggio alla americana)</p>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;">
+      Inserisci i game vinti per ciascuna squadra (punteggio alla americana)
+    </p>
     <table id="scoreTable">
       <thead>
         <tr>
@@ -582,11 +655,18 @@
       </thead>
       <tbody id="scoreBody"></tbody>
     </table>
+    <!-- Pulsante calcola: aggiorna la classifica con i punteggi inseriti -->
     <button class="btn-calc" onclick="calcRanking()">📊 CALCOLA CLASSIFICA</button>
+    <!-- Pulsante reset: azzera tutti i punteggi e mostra l'indicatore -->
     <button class="btn-reset" onclick="resetScores()">🗑 RESET PUNTEGGI</button>
-    <span class="save-indicator" id="saveIndicator">✓ salvato</span>
+    <!-- Indicatore visivo dopo il reset — scompare dopo 2 secondi -->
+    <span class="save-indicator" id="saveIndicator">✓ azzerato</span>
   </div>
 
+  <!-- ============================================================
+       SEZIONE CLASSIFICA
+       Popolata dinamicamente da calcRanking()
+       ============================================================ -->
   <div class="ranking-section">
     <div class="section-title">CLASSIFICA <span>LIVE</span></div>
     <table class="ranking-table">
@@ -602,208 +682,316 @@
     </table>
   </div>
 
-</div>
+</div><!-- fine .container -->
 
 <script>
-const players = {
-  'Alessio':10,'Simone':10,'Fabiano':9,'Marcello':7,
-  'Stefano':7,'Fabio':6,'Mattia':6,'Rocco':5,'Marta':5,'Chiara':3
-};
+  /* ============================================================
+     DATI GIOCATORI
+     Oggetto key=nome, value=livello (numero intero)
+     MODIFICA QUI per cambiare giocatori o livelli
+     ============================================================ */
+  const players = {
+    'Alessio': 10,
+    'Simone':  10,
+    'Fabiano':  9,
+    'Marcello': 7,
+    'Stefano':  7,
+    'Fabio':    6,
+    'Mattia':   6,
+    'Rocco':    5,
+    'Marta':    5,
+    'Chiara':   3
+  };
 
-const schedule = [
-  { turn:1, time:'21:00–21:10', rest:['Alessio','Simone'],
-    courtA:{t1:['Fabiano','Chiara'],t2:['Marcello','Rocco'],gap:0},
-    courtB:{t1:['Stefano','Marta'],t2:['Fabio','Mattia'],gap:0}, avg:12.0 },
-  { turn:2, time:'21:12–21:22', rest:['Fabiano','Marcello'],
-    courtA:{t1:['Alessio','Fabio'],t2:['Simone','Mattia'],gap:0},
-    courtB:{t1:['Stefano','Chiara'],t2:['Rocco','Marta'],gap:0}, avg:13.0 },
-  { turn:3, time:'21:24–21:34', rest:['Alessio','Simone'],
-    courtA:{t1:['Fabiano','Chiara'],t2:['Marcello','Marta'],gap:0},
-    courtB:{t1:['Stefano','Rocco'],t2:['Fabio','Mattia'],gap:0}, avg:12.0 },
-  { turn:4, time:'21:36–21:46', rest:['Fabiano','Marcello'],
-    courtA:{t1:['Alessio','Stefano'],t2:['Simone','Fabio'],gap:1},
-    courtB:{t1:['Mattia','Chiara'],t2:['Rocco','Marta'],gap:1}, avg:13.0 },
-  { turn:5, time:'21:48–22:58', rest:['Stefano','Fabio'],
-    courtA:{t1:['Alessio','Rocco'],t2:['Simone','Marta'],gap:0},
-    courtB:{t1:['Fabiano','Chiara'],t2:['Marcello','Mattia'],gap:1}, avg:13.8 },
-  { turn:6, time:'22:00–22:10', rest:['Mattia','Rocco'],
-    courtA:{t1:['Alessio','Marcello'],t2:['Simone','Stefano'],gap:0},
-    courtB:{t1:['Fabiano','Chiara'],t2:['Fabio','Marta'],gap:1}, avg:14.2 },
-  { turn:7, time:'22:12–22:22', rest:['Stefano','Fabio'],
-    courtA:{t1:['Alessio','Rocco'],t2:['Fabiano','Mattia'],gap:0},
-    courtB:{t1:['Simone','Chiara'],t2:['Marcello','Marta'],gap:1}, avg:13.8 },
-  { turn:8, time:'22:24–22:34', rest:['Marta','Chiara'],
-    courtA:{t1:['Alessio','Mattia'],t2:['Simone','Fabio'],gap:0},
-    courtB:{t1:['Fabiano','Rocco'],t2:['Marcello','Stefano'],gap:0}, avg:15.0 },
-  { turn:9, time:'22:36–22:46', rest:['Mattia','Rocco'],
-    courtA:{t1:['Alessio','Marcello'],t2:['Simone','Fabio'],gap:1},
-    courtB:{t1:['Fabiano','Chiara'],t2:['Stefano','Marta'],gap:0}, avg:14.2 },
-  { turn:10, time:'22:48–22:58', rest:['Marta','Chiara'],
-    courtA:{t1:['Alessio','Fabiano'],t2:['Simone','Marcello'],gap:2},
-    courtB:{t1:['Stefano','Fabio'],t2:['Mattia','Rocco'],gap:2}, avg:15.0, final:true },
-];
+  /* ============================================================
+     TABELLONE TURNI — Dal file padel_torneo_2-2.html
+     Struttura di ogni oggetto turno:
+       turn  → numero del turno (1-10)
+       time  → orario di inizio e fine (stringa)
+       rest  → array con i 2 giocatori in pausa quel turno
+       cA    → oggetto campo A:
+                 t1: array [giocatore1, giocatore2] squadra 1
+                 t2: array [giocatore1, giocatore2] squadra 2
+                 gap: differenza livelli tra le due squadre (|lv(t1)-lv(t2)|)
+       cB    → oggetto campo B (stessa struttura di cA)
+       avg   → livello medio delle 4 squadre in quel turno (per la barra)
+       final → (opzionale) true solo per l'ultimo turno
 
-function teamLevel(team) { return team.reduce((s,p)=>s+players[p],0); }
-function gapColor(g){ return g===0?'#00e676':g<=2?'#ffc107':'#ff4444'; }
+     MODIFICA QUI per cambiare accoppiamenti, orari o pause
+     ============================================================ */
+  const schedule = [
+    { turn:1,  time:'21:00–21:12', rest:['Alessio','Simone'],
+      cA:{ t1:['Fabiano','Chiara'],  t2:['Fabio','Mattia'],    gap:0 },
+      cB:{ t1:['Marcello','Marta'],  t2:['Stefano','Rocco'],   gap:0 }, avg:12.0 },
 
-function buildTurns() {
-  const cont = document.getElementById('turns');
-  schedule.forEach(s => {
-    const isFinal = s.final;
-    const barPct = Math.round((s.avg / 19) * 100);
-    const card = document.createElement('div');
-    card.className = 'turn-card' + (isFinal?' final':'');
+    { turn:2,  time:'21:14–21:26', rest:['Fabiano','Marcello'],
+      cA:{ t1:['Alessio','Fabio'],   t2:['Simone','Mattia'],   gap:0 },
+      cB:{ t1:['Stefano','Chiara'],  t2:['Rocco','Marta'],     gap:0 }, avg:13.0 },
 
-    function courtHTML(c, label) {
-      const lv1 = teamLevel(c.t1), lv2 = teamLevel(c.t2);
-      const gc = gapColor(c.gap);
-      return `
-        <div class="court-cell">
-          <div class="court-label">${label}</div>
-          <div class="match-row">
-            <div class="team">
+    { turn:3,  time:'21:28–21:40', rest:['Alessio','Simone'],
+      cA:{ t1:['Fabiano','Rocco'],   t2:['Marcello','Stefano'],gap:0 },
+      cB:{ t1:['Fabio','Marta'],     t2:['Mattia','Chiara'],   gap:2 }, avg:12.0 },
+
+    { turn:4,  time:'21:42–21:54', rest:['Fabiano','Marcello'],
+      cA:{ t1:['Alessio','Mattia'],  t2:['Simone','Rocco'],    gap:1 },
+      cB:{ t1:['Stefano','Marta'],   t2:['Fabio','Chiara'],    gap:3 }, avg:13.0 },
+
+    { turn:5,  time:'21:56–22:08', rest:['Stefano','Fabio'],
+      cA:{ t1:['Alessio','Chiara'],  t2:['Marcello','Rocco'],  gap:1 },
+      cB:{ t1:['Simone','Marta'],    t2:['Fabiano','Mattia'],  gap:0 }, avg:13.8 },
+
+    { turn:6,  time:'22:10–22:22', rest:['Mattia','Rocco'],
+      cA:{ t1:['Alessio','Marta'],   t2:['Fabiano','Stefano'], gap:1 },
+      cB:{ t1:['Simone','Chiara'],   t2:['Marcello','Fabio'],  gap:0 }, avg:14.2 },
+
+    { turn:7,  time:'22:24–22:36', rest:['Stefano','Fabio'],
+      cA:{ t1:['Alessio','Marcello'],t2:['Simone','Fabiano'],  gap:2 },
+      cB:{ t1:['Mattia','Marta'],    t2:['Rocco','Chiara'],    gap:3 }, avg:13.8 },
+
+    { turn:8,  time:'22:38–22:50', rest:['Marta','Chiara'],
+      cA:{ t1:['Alessio','Rocco'],   t2:['Marcello','Mattia'], gap:2 },
+      cB:{ t1:['Simone','Stefano'],  t2:['Fabiano','Fabio'],   gap:2 }, avg:15.0 },
+
+    { turn:9,  time:'22:52–23:04', rest:['Mattia','Rocco'],
+      cA:{ t1:['Alessio','Stefano'], t2:['Simone','Fabio'],    gap:1 },
+      cB:{ t1:['Fabiano','Marta'],   t2:['Marcello','Chiara'], gap:4 }, avg:14.2 },
+
+    { turn:10, time:'23:06–23:18', rest:['Marta','Chiara'],
+      cA:{ t1:['Alessio','Fabiano'], t2:['Simone','Marcello'], gap:2 },
+      cB:{ t1:['Stefano','Fabio'],   t2:['Mattia','Rocco'],    gap:2 }, avg:15.0, final:true }
+  ];
+
+  /* ============================================================
+     FUNZIONI UTILITY
+     ============================================================ */
+
+  /**
+   * Calcola il livello totale di una squadra sommando i livelli
+   * dei due giocatori dall'oggetto `players`
+   * @param {string[]} team - Array con i nomi dei 2 giocatori
+   * @returns {number} Somma dei livelli
+   */
+  function teamLevel(team) {
+    return team.reduce((sum, player) => sum + players[player], 0);
+  }
+
+  /**
+   * Restituisce la classe CSS appropriata in base al gap di livello
+   * tra le due squadre di una partita.
+   * MODIFICA QUI le soglie se vuoi cambiare i criteri:
+   *   gap === 0  → verde  (squadre pari)
+   *   gap === 1  → giallo (gap minimo)
+   *   gap <= 3   → arancio (gap medio)
+   *   gap >= 4   → rosso  (gap alto)
+   * @param {number} gap - Delta livelli tra le squadre
+   * @returns {string} Classe CSS per l'elemento .gap-val
+   */
+  function gapClass(gap) {
+    if (gap === 0) return 'gap-val';           // verde
+    if (gap === 1) return 'gap-val gap1';      // giallo
+    if (gap <= 3)  return 'gap-val gap2';      // arancio
+    return 'gap-val gap3plus';                 // rosso
+  }
+
+  /* ============================================================
+     BUILD TURNI — Costruisce le card dei turni nel DOM
+     Chiamata una volta al caricamento della pagina
+     ============================================================ */
+  function buildTurns() {
+    const container = document.getElementById('turns');
+
+    schedule.forEach(s => {
+      const isFinal = !!s.final;
+
+      // Calcola la percentuale per la barra del livello medio
+      // Il livello massimo teorico è 19 (10+9 vs 10+9), usato come base 100%
+      const barPct = Math.round((s.avg / 19) * 100);
+
+      // Crea l'elemento card
+      const card = document.createElement('div');
+      card.className = 'turn-card' + (isFinal ? ' final' : '');
+
+      /**
+       * Genera l'HTML interno per una cella campo (A o B)
+       * @param {object} c     - Oggetto campo con t1, t2, gap
+       * @param {string} label - Etichetta visualizzata (es. "🏟 Campo A")
+       */
+      function courtHTML(c, label) {
+        const lv1 = teamLevel(c.t1); // livello squadra 1
+        const lv2 = teamLevel(c.t2); // livello squadra 2
+        return `
+          <div class="court-cell">
+            <div class="court-label">${label}</div>
+            <div class="match-row">
               <span class="player-name">${c.t1[0]}</span>
-              <span style="color:var(--muted);font-size:0.7rem">+</span>
+              <span class="plus-sign">+</span>
               <span class="player-name">${c.t1[1]}</span>
-            </div>
-            <span class="vs-tag">VS</span>
-            <div class="team">
+              <span class="vs-tag">VS</span>
               <span class="player-name">${c.t2[0]}</span>
-              <span style="color:var(--muted);font-size:0.7rem">+</span>
+              <span class="plus-sign">+</span>
               <span class="player-name">${c.t2[1]}</span>
             </div>
+            <!-- Livello squadre e indicatore gap colorato -->
+            <div class="gap-tag">
+              Lv ${lv1} vs ${lv2} &nbsp;
+              <span class="${gapClass(c.gap)}">Δ${c.gap}</span>
+            </div>
+          </div>`;
+      }
+
+      // Compone l'HTML completo della card turno
+      card.innerHTML = `
+        <div class="turn-header">
+          <div class="turn-num">T${s.turn}</div>
+          <div class="turn-time">⏱ ${s.time}</div>
+          <div class="level-bar-wrap">
+            <div class="level-bar-bg">
+              <div class="level-bar-fill" style="width:${barPct}%"></div>
+            </div>
+            <div class="level-badge">lv ${s.avg.toFixed(1)}</div>
           </div>
-          <div class="gap-tag">
-            Lv ${lv1} vs ${lv2} &nbsp;
-            <span class="gap-val${c.gap>1?' bad':''}" style="color:${gc}">Δ${c.gap}</span>
+          ${isFinal ? '<div class="final-badge">🏆 FINALE</div>' : ''}
+        </div>
+        <div class="turn-body">
+          ${courtHTML(s.cA, '🏟 Campo A')}
+          <div class="divider-v"></div>
+          ${courtHTML(s.cB, '🏟 Campo B')}
+          <div class="divider-v"></div>
+          <div class="pause-cell">
+            <div class="pause-label">⏸ Pausa</div>
+            <div class="pause-names">${s.rest[0]}<br>${s.rest[1]}</div>
           </div>
         </div>`;
-    }
 
-    card.innerHTML = `
-      <div class="turn-header">
-        <div class="turn-num">T${s.turn}</div>
-        <div class="turn-time">⏱ ${s.time}</div>
-        <div class="level-bar-wrap">
-          <div class="level-bar-bg">
-            <div class="level-bar-fill" style="width:${barPct}%"></div>
-          </div>
-          <div class="level-badge">lv ${s.avg.toFixed(1)}</div>
-        </div>
-        ${isFinal?'<div class="final-badge">🏆 FINALE</div>':''}
-      </div>
-      <div class="turn-body">
-        ${courtHTML(s.courtA, '🏟 Campo A')}
-        <div class="divider-v"></div>
-        ${courtHTML(s.courtB, '🏟 Campo B')}
-        <div class="divider-v"></div>
-        <div class="pause-cell">
-          <div class="pause-label">⏸ Pausa</div>
-          <div class="pause-names">${s.rest[0]}<br>${s.rest[1]}</div>
-        </div>
-      </div>`;
-    cont.appendChild(card);
-  });
-}
+      container.appendChild(card);
+    });
+  }
 
-// Score tracking — persisted via localStorage
-const STORAGE_KEY = 'padel_torneo_scores';
+  /* ============================================================
+     BUILD TABELLA PUNTEGGI — Costruisce le righe del segnapunti
+     Per ogni turno crea 2 righe: campo A e campo B
+     Gli ID degli input seguono il pattern: {turno}_{campo}_{squadra}
+     Es: "3_A_1" = turno 3, campo A, squadra 1
+     ============================================================ */
+  function buildScoreTable() {
+    const tbody = document.getElementById('scoreBody');
 
-function loadScores() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : {};
-  } catch(e) { return {}; }
-}
+    schedule.forEach(s => {
+      ['A', 'B'].forEach(court => {
+        // Seleziona il campo corretto (cA o cB)
+        const c = (court === 'A') ? s.cA : s.cB;
 
-function saveScores() {
-  const data = {};
-  document.querySelectorAll('.score-input').forEach(input => {
-    data[input.id] = input.value;
-  });
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  // Show "salvato" indicator briefly
-  const ind = document.getElementById('saveIndicator');
-  ind.classList.add('visible');
-  clearTimeout(ind._timer);
-  ind._timer = setTimeout(() => ind.classList.remove('visible'), 1500);
-}
+        // Genera gli ID univoci per gli input di questo match
+        const k1 = `${s.turn}_${court}_1`; // input game squadra 1
+        const k2 = `${s.turn}_${court}_2`; // input game squadra 2
 
-function resetScores() {
-  if (!confirm('Sei sicuro di voler azzerare tutti i punteggi?')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  document.querySelectorAll('.score-input').forEach(input => { input.value = 0; });
-  calcRanking();
-}
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="color:var(--muted);font-size:.75rem">T${s.turn}</td>
+          <td style="color:var(--muted);font-size:.75rem">${court}</td>
+          <td>${c.t1[0]} + ${c.t1[1]}</td>
+          <td>
+            <input class="score-input" type="number" min="0" max="99"
+                   value="0" id="${k1}" onchange="calcRanking()">
+          </td>
+          <td style="color:var(--muted);text-align:center;font-size:.8rem">–</td>
+          <td>
+            <input class="score-input" type="number" min="0" max="99"
+                   value="0" id="${k2}" onchange="calcRanking()">
+          </td>
+          <td>${c.t2[0]} + ${c.t2[1]}</td>`;
+        tbody.appendChild(tr);
+      });
+    });
+  }
 
-function buildScoreTable() {
-  const tbody = document.getElementById('scoreBody');
-  const saved = loadScores();
+  /* ============================================================
+     CALCOLA CLASSIFICA — Legge tutti gli input e aggiorna la
+     tabella classifica ordinandola per game vinti (decrescente)
+     Viene chiamata:
+       - manualmente col pulsante "CALCOLA CLASSIFICA"
+       - automaticamente ogni volta che si modifica un input
+     ============================================================ */
+  function calcRanking() {
+    // Inizializza il contatore per ogni giocatore
+    const totals = {};
+    Object.keys(players).forEach(p => {
+      totals[p] = { games: 0, played: 0 };
+    });
 
-  schedule.forEach(s => {
-    ['A','B'].forEach(court => {
-      const c = court === 'A' ? s.courtA : s.courtB;
-      const k1 = `${s.turn}_${court}_1`;
-      const k2 = `${s.turn}_${court}_2`;
-      const v1 = saved[k1] !== undefined ? saved[k1] : 0;
-      const v2 = saved[k2] !== undefined ? saved[k2] : 0;
+    // Scorre tutti i turni e i 2 campi per leggere i punteggi
+    schedule.forEach(s => {
+      ['A', 'B'].forEach(court => {
+        const c = (court === 'A') ? s.cA : s.cB;
+
+        // Legge i valori degli input (|| 0 per valori vuoti/non validi)
+        const v1 = +(document.getElementById(`${s.turn}_${court}_1`).value) || 0;
+        const v2 = +(document.getElementById(`${s.turn}_${court}_2`).value) || 0;
+
+        // Somma i game ai giocatori della squadra 1
+        c.t1.forEach(p => { totals[p].games += v1; totals[p].played++; });
+        // Somma i game ai giocatori della squadra 2
+        c.t2.forEach(p => { totals[p].games += v2; totals[p].played++; });
+      });
+    });
+
+    // Ordina per game vinti (decrescente)
+    const ranked = Object.entries(totals).sort((a, b) => b[1].games - a[1].games);
+
+    // Aggiorna il tbody della classifica
+    const tbody = document.getElementById('rankBody');
+    tbody.innerHTML = ''; // svuota prima di ricostruire
+
+    ranked.forEach(([name, data], i) => {
+      const rank = i + 1;
+      // Classe CSS per i colori del podio
+      const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
+      // Emoji medaglia per i primi 3, numero semplice per gli altri
+      const rankLabel = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td style="color:var(--muted);font-size:0.75rem">T${s.turn}</td>
-        <td style="color:var(--muted);font-size:0.75rem">${court}</td>
-        <td>${c.t1[0]}+${c.t1[1]}</td>
-        <td><input class="score-input" type="number" min="0" max="99" value="${v1}" id="${k1}"></td>
-        <td style="color:var(--muted);font-size:0.8rem;text-align:center">–</td>
-        <td><input class="score-input" type="number" min="0" max="99" value="${v2}" id="${k2}"></td>
-        <td>${c.t2[0]}+${c.t2[1]}</td>`;
+        <td><span class="rank-num ${rankClass}">${rankLabel}</span></td>
+        <td style="font-weight:600">${name}</td>
+        <td style="color:var(--muted)">${data.played}</td>
+        <td><span class="total-games">${data.games}</span></td>`;
       tbody.appendChild(tr);
     });
-  });
+  }
 
-  // Attach save-on-change to all inputs after DOM build
-  document.querySelectorAll('.score-input').forEach(input => {
-    input.addEventListener('change', saveScores);
-    input.addEventListener('input', saveScores);
-  });
-}
-
-function calcRanking() {
-  const totals = {};
-  Object.keys(players).forEach(p => { totals[p] = { games: 0, played: 0 }; });
-
-  schedule.forEach(s => {
-    ['A','B'].forEach(court => {
-      const c = court === 'A' ? s.courtA : s.courtB;
-      const k1 = `${s.turn}_${court}_1`;
-      const k2 = `${s.turn}_${court}_2`;
-      const v1 = +(document.getElementById(k1).value) || 0;
-      const v2 = +(document.getElementById(k2).value) || 0;
-      c.t1.forEach(p => { totals[p].games += v1; totals[p].played++; });
-      c.t2.forEach(p => { totals[p].games += v2; totals[p].played++; });
+  /* ============================================================
+     RESET PUNTEGGI — Azzera tutti gli input del segnapunti
+     e aggiorna la classifica (tutti tornano a 0 game)
+     Mostra l'indicatore "✓ azzerato" per 2 secondi
+     ============================================================ */
+  function resetScores() {
+    // Scorre tutti i turni e i 2 campi
+    schedule.forEach(s => {
+      ['A', 'B'].forEach(court => {
+        // Azzera input squadra 1
+        const el1 = document.getElementById(`${s.turn}_${court}_1`);
+        const el2 = document.getElementById(`${s.turn}_${court}_2`);
+        if (el1) el1.value = 0;
+        if (el2) el2.value = 0;
+      });
     });
-  });
 
-  const ranked = Object.entries(totals).sort((a,b) => b[1].games - a[1].games);
-  const tbody = document.getElementById('rankBody');
-  tbody.innerHTML = '';
+    // Ricalcola la classifica (ora tutti a 0)
+    calcRanking();
 
-  ranked.forEach(([name, data], i) => {
-    const rank = i+1;
-    const rankClass = rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'';
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><span class="rank-num ${rankClass}">${rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank}</span></td>
-      <td style="font-weight:600">${name}</td>
-      <td style="color:var(--muted)">${data.played}</td>
-      <td><span class="total-games">${data.games}</span></td>`;
-    tbody.appendChild(tr);
-  });
-}
+    // Mostra l'indicatore di conferma e lo nasconde dopo 2 secondi
+    const indicator = document.getElementById('saveIndicator');
+    indicator.classList.add('visible');
+    setTimeout(() => indicator.classList.remove('visible'), 2000);
+  }
 
-buildTurns();
-buildScoreTable();
-calcRanking();
+  /* ============================================================
+     INIT — Eseguito al caricamento della pagina
+     Costruisce il tabellone, la tabella punteggi e la classifica
+     ============================================================ */
+  buildTurns();       // Genera le card dei turni
+  buildScoreTable();  // Genera la tabella segnapunti
+  calcRanking();      // Inizializza la classifica (tutti a 0)
 </script>
 </body>
 </html>
