@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torneo Padel — Tabellone</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  /* Font fallbacks per uso offline */
+  :root {
+    --green: #00e676;
+    --green-dim: #00b85a;
+    --court: #1a472a;
+    --dark: #0a0f0d;
+    --card: #111a14;
+    --border: #1e3024;
+    --text: #e8f5e9;
+    --muted: #5a7a62;
+    --gold: #ffc107;
+    --pause: #37474f;
+    --pause-text: #90a4ae;
+    --final-glow: #ff6d00;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated court lines background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent 49.5%, rgba(0,230,118,0.04) 49.5%, rgba(0,230,118,0.04) 50.5%, transparent 50.5%),
+      linear-gradient(0deg, transparent 49.5%, rgba(0,230,118,0.04) 49.5%, rgba(0,230,118,0.04) 50.5%, transparent 50.5%),
+      radial-gradient(ellipse at 50% 0%, rgba(0,230,118,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .title-badge {
+    display: inline-block;
+    background: var(--green);
+    color: var(--dark);
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    padding: 0.2rem 0.8rem;
+    border-radius: 2px;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  h1 span {
+    color: var(--green);
+  }
+
+  .meta {
+    margin-top: 0.8rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Players levels strip */
+  .players-strip {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.6s 0.15s ease both;
+  }
+
+  .player-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem 0.25rem 0.4rem;
+    font-size: 0.78rem;
+  }
+
+  .player-chip .chip-level {
+    background: var(--green);
+    color: var(--dark);
+    font-weight: 700;
+    font-size: 0.65rem;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .player-chip.lv10 .chip-level { background: #ff1744; color: #fff; }
+.player-chip.lv9  .chip-level { background: #ff6d00; color: #fff; }
+.player-chip.lv8  .chip-level { background: #d500f9; color: #fff; }
+.player-chip.lv7  .chip-level { background: var(--gold); color: #000; }
+.player-chip.lv6  .chip-level { background: #64dd17; color: #000; }
+.player-chip.lv5  .chip-level { background: #29b6f6; color: #000; }
+.player-chip.lv4  .chip-level { background: #1565c0; color: #fff; }
+.player-chip.lv3  .chip-level { background: var(--muted); color: #fff; }
+.player-chip.lv2  .chip-level { background: #616161; color: #fff; }
+.player-chip.lv1  .chip-level { background: #bdbdbd; color: #000; }
+
+
+
+  /* Turns */
+  .turns-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .turn-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    animation: slideIn 0.4s ease both;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .turn-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,230,118,0.08);
+  }
+
+  .turn-card.final {
+    border-color: var(--final-glow);
+    box-shadow: 0 0 0 1px rgba(255,109,0,0.3), 0 8px 40px rgba(255,109,0,0.15);
+  }
+
+  .turn-card.final:hover {
+    box-shadow: 0 0 0 1px rgba(255,109,0,0.5), 0 12px 50px rgba(255,109,0,0.25);
+  }
+
+  .turn-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.65rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .turn-num {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.4rem;
+    color: var(--green);
+    min-width: 2rem;
+    line-height: 1;
+  }
+
+  .turn-card.final .turn-num {
+    color: var(--final-glow);
+  }
+
+  .turn-time {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .level-bar-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .level-bar-bg {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .level-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-dim), var(--green));
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  .level-badge {
+    font-size: 0.68rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .final-badge {
+    background: var(--final-glow);
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+  }
+
+  .turn-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+  }
+
+  @media (max-width: 600px) {
+    .turn-body { grid-template-columns: 1fr; }
+    .divider-v { display: none; }
+  }
+
+  .court-cell {
+    padding: 0.75rem 1rem;
+  }
+
+  .divider-v {
+    width: 1px;
+    background: var(--border);
+    margin: 0.5rem 0;
+  }
+
+  .court-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .match-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .team {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+  }
+
+  .player-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .vs-tag {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .gap-tag {
+    margin-top: 0.3rem;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .gap-tag .gap-val {
+    color: var(--green);
+  }
+
+  .gap-tag .gap-val.bad {
+    color: var(--gold);
+  }
+
+  .team-lv {
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  /* Pause cell */
+  .pause-cell {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .pause-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--pause-text);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .pause-names {
+    font-size: 0.82rem;
+    color: var(--pause-text);
+    font-style: italic;
+  }
+
+  /* Score table */
+  .score-section {
+    margin-top: 3rem;
+    animation: fadeDown 0.6s 0.3s ease both;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.8rem;
+    color: var(--text);
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .section-title span { color: var(--green); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  th {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    color: var(--muted);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+
+  td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid rgba(30,48,36,0.5);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr:hover td { background: rgba(0,230,118,0.03); }
+
+  .score-cell {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.1rem;
+    color: var(--green);
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  .score-input {
+    background: var(--border);
+    border: none;
+    color: var(--green);
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.1rem;
+    width: 2.5rem;
+    text-align: center;
+    border-radius: 4px;
+    padding: 0.1rem 0.2rem;
+    cursor: pointer;
+  }
+
+  .score-input:focus {
+    outline: 1px solid var(--green);
+  }
+
+  /* Classifica */
+  .ranking-section {
+    margin-top: 2rem;
+    animation: fadeDown 0.6s 0.4s ease both;
+  }
+
+  .ranking-table tr td:first-child {
+    font-weight: 600;
+  }
+
+  .rank-num {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    color: var(--muted);
+    font-size: 1.1rem;
+    width: 1.5rem;
+    text-align: center;
+  }
+
+  .rank-1 { color: #ffd700; }
+  .rank-2 { color: #c0c0c0; }
+  .rank-3 { color: #cd7f32; }
+
+  .total-games {
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.3rem;
+    color: var(--green);
+  }
+
+  /* Button */
+  .btn-calc {
+    margin-top: 1rem;
+    background: var(--green);
+    color: var(--dark);
+    border: none;
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    padding: 0.6rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-calc:hover { background: var(--green-dim); transform: translateY(-1px); }
+  .btn-calc:active { transform: translateY(0); }
+
+  .btn-reset {
+    margin-top: 1rem;
+    margin-left: 0.75rem;
+    background: transparent;
+    color: #ef5350;
+    border: 1px solid #ef5350;
+    font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    padding: 0.6rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, color 0.2s;
+  }
+  .btn-reset:hover { background: rgba(239,83,80,0.12); transform: translateY(-1px); }
+  .btn-reset:active { transform: translateY(0); }
+
+  .save-indicator {
+    display: inline-block;
+    margin-left: 1rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    vertical-align: middle;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .save-indicator.visible { opacity: 1; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .turn-card:nth-child(1)  { animation-delay: 0.05s }
+  .turn-card:nth-child(2)  { animation-delay: 0.10s }
+  .turn-card:nth-child(3)  { animation-delay: 0.15s }
+  .turn-card:nth-child(4)  { animation-delay: 0.20s }
+  .turn-card:nth-child(5)  { animation-delay: 0.25s }
+  .turn-card:nth-child(6)  { animation-delay: 0.30s }
+  .turn-card:nth-child(7)  { animation-delay: 0.35s }
+  .turn-card:nth-child(8)  { animation-delay: 0.40s }
+  .turn-card:nth-child(9)  { animation-delay: 0.45s }
+  .turn-card:nth-child(10) { animation-delay: 0.50s }
+
+  .info-box {
+    background: rgba(0,230,118,0.05);
+    border: 1px solid rgba(0,230,118,0.15);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+    animation: fadeDown 0.6s 0.2s ease both;
+  }
+  .info-box strong { color: var(--green); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="title-badge">🎾 AMERICANA · 2 CAMPI · 10 GIOCATORI</div>
+    <h1>TORNEO<br><span>PADEL</span></h1>
+    <div class="meta">21:00 – 23:00 &nbsp;·&nbsp; 10 turni × 10 min &nbsp;·&nbsp; 2 min cambio campo</div>
+  </header>
+#
+  <div class="players-strip">
+    <div class="player-chip lv10"><span class="chip-level"></span> Alessio</div>
+    <div class="player-chip lv9"><span class="chip-level"></span> Simone</div>
+    <div class="player-chip lv8"><span class="chip-level"></span> Fabiano</div>
+    <div class="player-chip lv7"><span class="chip-level"></span> Marcello</div>
+    <div class="player-chip lv6"><span class="chip-level"></span> Stefano</div>
+    <div class="player-chip lv5"><span class="chip-level"></span> Fabio</div>
+    <div class="player-chip lv4"><span class="chip-level"></span> Mattia</div>
+    <div class="player-chip lv3"><span class="chip-level"></span> Rocco</div>
+    <div class="player-chip lv2"><span class="chip-level"></span> Marta</div>
+    <div class="player-chip lv1"><span class="chip-level"></span> Chiara</div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#00e676"></div> Partita equilibrata (Δ=0)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffc107"></div> Piccolo gap (Δ=1-2)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ff6d00"></div> Turno finale (livello alto)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#37474f"></div> In pausa</div>
+  </div>
+
+  <div class="info-box">
+    ✅ Ogni giocatore: <strong>8 partite</strong> e <strong>2 pause non consecutive</strong> &nbsp;·&nbsp; 
+    Tutte le pause sono su turni diversi &nbsp;·&nbsp; 
+    <strong>Alessio e Simone</strong> mai nella stessa squadra &nbsp;·&nbsp; 
+    Gap squadre sempre minimizzato &nbsp;·&nbsp; 
+    Partite di alto livello concentrate negli <strong>ultimi turni</strong>
+  </div>
+
+  <div class="turns-list" id="turns"></div>
+
+  <!-- Score section -->
+  <div class="score-section">
+    <div class="section-title">SEGNAPUNTI <span>GAME</span></div>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;">Inserisci i game vinti per ciascuna squadra (punteggio alla americana)</p>
+    <table id="scoreTable">
+      <thead>
+        <tr>
+          <th>T</th>
+          <th>Campo</th>
+          <th>Squadra 1</th>
+          <th>Game</th>
+          <th></th>
+          <th>Game</th>
+          <th>Squadra 2</th>
+        </tr>
+      </thead>
+      <tbody id="scoreBody"></tbody>
+    </table>
+    <button class="btn-calc" onclick="calcRanking()">📊 CALCOLA CLASSIFICA</button>
+    <button class="btn-reset" onclick="resetScores()">🗑 RESET PUNTEGGI</button>
+    <span class="save-indicator" id="saveIndicator">✓ salvato</span>
+  </div>
+
+  <div class="ranking-section">
+    <div class="section-title">CLASSIFICA <span>LIVE</span></div>
+    <table class="ranking-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Giocatore</th>
+          <th>Partite</th>
+          <th>Game vinti</th>
+        </tr>
+      </thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const players = {
+  'Alessio':10,'Simone':10,'Fabiano':9,'Marcello':7,
+  'Stefano':7,'Fabio':6,'Mattia':6,'Rocco':5,'Marta':5,'Chiara':3
+};
+
+const schedule = [
+  { turn:1, time:'21:00–21:10', rest:['Alessio','Simone'],
+    courtA:{t1:['Fabiano','Chiara'],t2:['Marcello','Rocco'],gap:0},
+    courtB:{t1:['Stefano','Marta'],t2:['Fabio','Mattia'],gap:0}, avg:12.0 },
+  { turn:2, time:'21:12–21:22', rest:['Fabiano','Marcello'],
+    courtA:{t1:['Alessio','Fabio'],t2:['Simone','Mattia'],gap:0},
+    courtB:{t1:['Stefano','Chiara'],t2:['Rocco','Marta'],gap:0}, avg:13.0 },
+  { turn:3, time:'21:24–21:34', rest:['Alessio','Simone'],
+    courtA:{t1:['Fabiano','Chiara'],t2:['Marcello','Marta'],gap:0},
+    courtB:{t1:['Stefano','Rocco'],t2:['Fabio','Mattia'],gap:0}, avg:12.0 },
+  { turn:4, time:'21:36–21:46', rest:['Fabiano','Marcello'],
+    courtA:{t1:['Alessio','Stefano'],t2:['Simone','Fabio'],gap:1},
+    courtB:{t1:['Mattia','Chiara'],t2:['Rocco','Marta'],gap:1}, avg:13.0 },
+  { turn:5, time:'21:48–22:58', rest:['Stefano','Fabio'],
+    courtA:{t1:['Alessio','Rocco'],t2:['Simone','Marta'],gap:0},
+    courtB:{t1:['Fabiano','Chiara'],t2:['Marcello','Mattia'],gap:1}, avg:13.8 },
+  { turn:6, time:'22:00–22:10', rest:['Mattia','Rocco'],
+    courtA:{t1:['Alessio','Marcello'],t2:['Simone','Stefano'],gap:0},
+    courtB:{t1:['Fabiano','Chiara'],t2:['Fabio','Marta'],gap:1}, avg:14.2 },
+  { turn:7, time:'22:12–22:22', rest:['Stefano','Fabio'],
+    courtA:{t1:['Alessio','Rocco'],t2:['Fabiano','Mattia'],gap:0},
+    courtB:{t1:['Simone','Chiara'],t2:['Marcello','Marta'],gap:1}, avg:13.8 },
+  { turn:8, time:'22:24–22:34', rest:['Marta','Chiara'],
+    courtA:{t1:['Alessio','Mattia'],t2:['Simone','Fabio'],gap:0},
+    courtB:{t1:['Fabiano','Rocco'],t2:['Marcello','Stefano'],gap:0}, avg:15.0 },
+  { turn:9, time:'22:36–22:46', rest:['Mattia','Rocco'],
+    courtA:{t1:['Alessio','Marcello'],t2:['Simone','Fabio'],gap:1},
+    courtB:{t1:['Fabiano','Chiara'],t2:['Stefano','Marta'],gap:0}, avg:14.2 },
+  { turn:10, time:'22:48–22:58', rest:['Marta','Chiara'],
+    courtA:{t1:['Alessio','Fabiano'],t2:['Simone','Marcello'],gap:2},
+    courtB:{t1:['Stefano','Fabio'],t2:['Mattia','Rocco'],gap:2}, avg:15.0, final:true },
+];
+
+function teamLevel(team) { return team.reduce((s,p)=>s+players[p],0); }
+function gapColor(g){ return g===0?'#00e676':g<=2?'#ffc107':'#ff4444'; }
+
+function buildTurns() {
+  const cont = document.getElementById('turns');
+  schedule.forEach(s => {
+    const isFinal = s.final;
+    const barPct = Math.round((s.avg / 19) * 100);
+    const card = document.createElement('div');
+    card.className = 'turn-card' + (isFinal?' final':'');
+
+    function courtHTML(c, label) {
+      const lv1 = teamLevel(c.t1), lv2 = teamLevel(c.t2);
+      const gc = gapColor(c.gap);
+      return `
+        <div class="court-cell">
+          <div class="court-label">${label}</div>
+          <div class="match-row">
+            <div class="team">
+              <span class="player-name">${c.t1[0]}</span>
+              <span style="color:var(--muted);font-size:0.7rem">+</span>
+              <span class="player-name">${c.t1[1]}</span>
+            </div>
+            <span class="vs-tag">VS</span>
+            <div class="team">
+              <span class="player-name">${c.t2[0]}</span>
+              <span style="color:var(--muted);font-size:0.7rem">+</span>
+              <span class="player-name">${c.t2[1]}</span>
+            </div>
+          </div>
+          <div class="gap-tag">
+            Lv ${lv1} vs ${lv2} &nbsp;
+            <span class="gap-val${c.gap>1?' bad':''}" style="color:${gc}">Δ${c.gap}</span>
+          </div>
+        </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="turn-header">
+        <div class="turn-num">T${s.turn}</div>
+        <div class="turn-time">⏱ ${s.time}</div>
+        <div class="level-bar-wrap">
+          <div class="level-bar-bg">
+            <div class="level-bar-fill" style="width:${barPct}%"></div>
+          </div>
+          <div class="level-badge">lv ${s.avg.toFixed(1)}</div>
+        </div>
+        ${isFinal?'<div class="final-badge">🏆 FINALE</div>':''}
+      </div>
+      <div class="turn-body">
+        ${courtHTML(s.courtA, '🏟 Campo A')}
+        <div class="divider-v"></div>
+        ${courtHTML(s.courtB, '🏟 Campo B')}
+        <div class="divider-v"></div>
+        <div class="pause-cell">
+          <div class="pause-label">⏸ Pausa</div>
+          <div class="pause-names">${s.rest[0]}<br>${s.rest[1]}</div>
+        </div>
+      </div>`;
+    cont.appendChild(card);
+  });
+}
+
+// Score tracking — persisted via localStorage
+const STORAGE_KEY = 'padel_torneo_scores';
+
+function loadScores() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : {};
+  } catch(e) { return {}; }
+}
+
+function saveScores() {
+  const data = {};
+  document.querySelectorAll('.score-input').forEach(input => {
+    data[input.id] = input.value;
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  // Show "salvato" indicator briefly
+  const ind = document.getElementById('saveIndicator');
+  ind.classList.add('visible');
+  clearTimeout(ind._timer);
+  ind._timer = setTimeout(() => ind.classList.remove('visible'), 1500);
+}
+
+function resetScores() {
+  if (!confirm('Sei sicuro di voler azzerare tutti i punteggi?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  document.querySelectorAll('.score-input').forEach(input => { input.value = 0; });
+  calcRanking();
+}
+
+function buildScoreTable() {
+  const tbody = document.getElementById('scoreBody');
+  const saved = loadScores();
+
+  schedule.forEach(s => {
+    ['A','B'].forEach(court => {
+      const c = court === 'A' ? s.courtA : s.courtB;
+      const k1 = `${s.turn}_${court}_1`;
+      const k2 = `${s.turn}_${court}_2`;
+      const v1 = saved[k1] !== undefined ? saved[k1] : 0;
+      const v2 = saved[k2] !== undefined ? saved[k2] : 0;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="color:var(--muted);font-size:0.75rem">T${s.turn}</td>
+        <td style="color:var(--muted);font-size:0.75rem">${court}</td>
+        <td>${c.t1[0]}+${c.t1[1]}</td>
+        <td><input class="score-input" type="number" min="0" max="99" value="${v1}" id="${k1}"></td>
+        <td style="color:var(--muted);font-size:0.8rem;text-align:center">–</td>
+        <td><input class="score-input" type="number" min="0" max="99" value="${v2}" id="${k2}"></td>
+        <td>${c.t2[0]}+${c.t2[1]}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+
+  // Attach save-on-change to all inputs after DOM build
+  document.querySelectorAll('.score-input').forEach(input => {
+    input.addEventListener('change', saveScores);
+    input.addEventListener('input', saveScores);
+  });
+}
+
+function calcRanking() {
+  const totals = {};
+  Object.keys(players).forEach(p => { totals[p] = { games: 0, played: 0 }; });
+
+  schedule.forEach(s => {
+    ['A','B'].forEach(court => {
+      const c = court === 'A' ? s.courtA : s.courtB;
+      const k1 = `${s.turn}_${court}_1`;
+      const k2 = `${s.turn}_${court}_2`;
+      const v1 = +(document.getElementById(k1).value) || 0;
+      const v2 = +(document.getElementById(k2).value) || 0;
+      c.t1.forEach(p => { totals[p].games += v1; totals[p].played++; });
+      c.t2.forEach(p => { totals[p].games += v2; totals[p].played++; });
+    });
+  });
+
+  const ranked = Object.entries(totals).sort((a,b) => b[1].games - a[1].games);
+  const tbody = document.getElementById('rankBody');
+  tbody.innerHTML = '';
+
+  ranked.forEach(([name, data], i) => {
+    const rank = i+1;
+    const rankClass = rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="rank-num ${rankClass}">${rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank}</span></td>
+      <td style="font-weight:600">${name}</td>
+      <td style="color:var(--muted)">${data.played}</td>
+      <td><span class="total-games">${data.games}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+buildTurns();
+buildScoreTable();
+calcRanking();
+</script>
+</body>
+</html>
